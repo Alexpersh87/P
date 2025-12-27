@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>App</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- TonConnect SDK -->
+    <script src="https://unpkg.com/@tonconnect/sdk@latest/dist/tonconnect-sdk.min.js"></script>
+    <script>
+        // Простая проверка загрузки
+        console.log('HTML загружен, ожидаем app.js...');
+        window.htmlLoaded = true;
+    </script>
+    <!-- Wallet Integration -->
+    <script src="wallet.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Полосочка с последними выигрышами -->
+        <div class="wins-bar" id="winsBar">
+            <div class="wins-track" id="winsTrack">
+                <!-- Выигрыши будут добавляться динамически -->
+            </div>
+        </div>
+
+        <!-- Верхняя панель -->
+        <div class="top-bar">
+            <div class="online-indicator">
+                <span class="online-dot"></span>
+                <span class="online-text" id="appOnlineText">Online: 0</span>
+            </div>
+            <button class="wallet-btn" onclick="showWalletMenu()" id="walletBtn">
+                <span class="wallet-icon">💼</span>
+                <span class="wallet-balance" id="balanceAmount">0 ⭐</span>
+            </button>
+        </div>
+
+        <!-- Контент режимов -->
+        <div class="content-area" id="contentArea">
+            <!-- Инвентарь -->
+            <div class="section active" id="inventorySection">
+                <div class="section-content">
+                    <h2>📦 Инвентарь</h2>
+                    <p class="section-subtitle">Inventory</p>
+                    
+                    <div class="inventory-container">
+                        <div class="inventory-items" id="inventoryItems">
+                            <div class="empty-inventory">
+                                <div class="empty-icon">📭</div>
+                                <p>Ваш инвентарь пуст</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Кейсы -->
+            <div class="section" id="casesSection">
+                <div class="section-content">
+                    <h2>🎁 Кейсы</h2>
+                    <p class="section-subtitle">Cases</p>
+                    <div class="cases-grid">
+                        <div class="case-card" onclick="openCasePage('free')">
+                            <div class="case-box">
+                                <img src="images/cases/free_case.png" alt="Free case" class="case-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="case-icon" style="display:none;">📦</div>
+                            </div>
+                            <div class="case-name">Free case</div>
+                            <div class="case-price">Бесплатно</div>
+                        </div>
+                        <div class="case-card" onclick="openCasePage('newyear')">
+                            <div class="case-box">
+                                <img src="images/newyear_case.png.jpg" alt="NewYear case" class="case-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="case-icon" style="display:none;">🎄</div>
+                            </div>
+                            <div class="case-name">NewYear case</div>
+                            <div class="case-price">50 ⭐</div>
+                        </div>
+                        <div class="case-card" onclick="openCasePage('crypto')">
+                            <div class="case-box">
+                                <img src="images/crypto_case.png.jpg" alt="Crypto case" class="case-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="case-icon" style="display:none;">₿</div>
+                            </div>
+                            <div class="case-name">Crypto case</div>
+                            <div class="case-price">100 ⭐</div>
+                        </div>
+                        <div class="case-card" onclick="openCasePage('onlynft')">
+                            <div class="case-box">
+                                <img src="images/cases/onlynft_case.png" alt="ONLY NFT case" class="case-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="case-icon" style="display:none;">🎨</div>
+                            </div>
+                            <div class="case-name">ONLY NFT case</div>
+                            <div class="case-price">200 ⭐</div>
+                        </div>
+                        <div class="case-card" onclick="openCasePage('genesis')">
+                            <div class="case-box">
+                                <img src="images/webappimagesgenesis_case.png.jpg" alt="Genesis case" class="case-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="case-icon" style="display:none;">⭐</div>
+                            </div>
+                            <div class="case-name">Genesis case</div>
+                            <div class="case-price">500 ⭐</div>
+                        </div>
+                        <div class="case-card" onclick="openCasePage('elite')">
+                            <div class="case-box">
+                                <img src="images/elite_case.png.jpg" alt="Elite case" class="case-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="case-icon" style="display:none;">👑</div>
+                            </div>
+                            <div class="case-name">Elite case</div>
+                            <div class="case-price">1000 ⭐</div>
+                        </div>
+                        <div class="case-card" onclick="openCasePage('sweet')">
+                            <div class="case-box">
+                                <img src="images/cases/sweet_case.png.jpg" alt="Sweet case" class="case-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="case-icon" style="display:none;">🍬</div>
+                            </div>
+                            <div class="case-name">Sweet case</div>
+                            <div class="case-price">150 ⭐</div>
+                        </div>
+                        <div class="case-card" onclick="openCasePage('golden')">
+                            <div class="case-box">
+                                <img src="images/cases/golden_case.png.jpg" alt="Golden case" class="case-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="case-icon" style="display:none;">✨</div>
+                            </div>
+                            <div class="case-name">Golden case</div>
+                            <div class="case-price">300 ⭐</div>
+                        </div>
+                        <div class="case-card" onclick="openCasePage('lucky')">
+                            <div class="case-box">
+                                <img src="images/cases/lucky_case.png.jpg" alt="Lucky case" class="case-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="case-icon" style="display:none;">🍀</div>
+                            </div>
+                            <div class="case-name">Lucky case</div>
+                            <div class="case-price">250 ⭐</div>
+                        </div>
+                        <div class="case-card" onclick="openCasePage('techno')">
+                            <div class="case-box">
+                                <img src="images/cases/techno_case.png.jpg" alt="Techno case" class="case-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="case-icon" style="display:none;">🎵</div>
+                            </div>
+                            <div class="case-name">Techno case</div>
+                            <div class="case-price">400 ⭐</div>
+                        </div>
+                        <div class="case-card" onclick="openCasePage('silver')">
+                            <div class="case-box">
+                                <img src="images/cases/silver_case.png.jpg" alt="Silver case" class="case-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="case-icon" style="display:none;">🥈</div>
+                            </div>
+                            <div class="case-name">Silver case</div>
+                            <div class="case-price">350 ⭐</div>
+                        </div>
+                        <div class="case-card" onclick="openCasePage('minecraft')">
+                            <div class="case-box">
+                                <img src="images/cases/minecraft_case.png.jpg" alt="Minecraft case" class="case-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="case-icon" style="display:none;">⛏️</div>
+                            </div>
+                            <div class="case-name">Minecraft case</div>
+                            <div class="case-price">600 ⭐</div>
+                        </div>
+                        <div class="case-card" onclick="openCasePage('business')">
+                            <div class="case-box">
+                                <img src="images/cases/business_case.png.jpg" alt="Business case" class="case-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="case-icon" style="display:none;">💼</div>
+                            </div>
+                            <div class="case-name">Business case</div>
+                            <div class="case-price">750 ⭐</div>
+                        </div>
+                        <div class="case-card" onclick="openCasePage('mystic')">
+                            <div class="case-box">
+                                <img src="images/cases/mystic_case.png.jpg" alt="Mystic case" class="case-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="case-icon" style="display:none;">🔮</div>
+                            </div>
+                            <div class="case-name">Mystic case</div>
+                            <div class="case-price">800 ⭐</div>
+                        </div>
+                        <div class="case-card" onclick="openCasePage('crazy')">
+                            <div class="case-box">
+                                <img src="images/cases/crazy_case.png.jpg" alt="Crazy case" class="case-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="case-icon" style="display:none;">🤪</div>
+                            </div>
+                            <div class="case-name">Crazy case</div>
+                            <div class="case-price">900 ⭐</div>
+                        </div>
+                        <div class="case-card" onclick="openCasePage('sirens')">
+                            <div class="case-box">
+                                <img src="images/cases/sirens_case.png.jpg" alt="Sirens case" class="case-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                <div class="case-icon" style="display:none;">🌊</div>
+                            </div>
+                            <div class="case-name">Sirens case</div>
+                            <div class="case-price">1200 ⭐</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Страница кейса -->
+            <div class="section" id="casePageSection">
+                <div class="case-page-content">
+                    <button class="back-btn" onclick="backToCases()">← Назад</button>
+                    <div class="case-page-header">
+                        <div class="case-page-icon" id="casePageIcon">📦</div>
+                        <h2 class="case-page-title" id="casePageTitle">Free case</h2>
+                        <div class="case-page-price" id="casePagePrice">Бесплатно</div>
+                    </div>
+                    
+                    <!-- Линия прокрутки подарков -->
+                    <div class="case-spinner-line" id="caseSpinnerLine">
+                        <div class="spinner-center-line-vertical"></div>
+                        <div class="case-spinner-items" id="caseSpinnerItems">
+                            <!-- Подарки будут добавлены динамически -->
+                        </div>
+                    </div>
+                    
+                    <button class="spin-btn" id="spinBtn" onclick="spinCase()">
+                        <span class="spin-btn-text">Прокрутить</span>
+                    </button>
+                    
+                    <div class="case-rewards">
+                        <h3 class="rewards-title">Возможные награды:</h3>
+                        <div class="rewards-list" id="rewardsList">
+                            <!-- Подарки будут добавлены динамически -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Лесенка -->
+            <div class="section" id="ladderSection">
+                <div class="section-content">
+                    <h2>🪜 Лесенка</h2>
+                    <p class="section-subtitle">Ladder</p>
+                    
+                    <!-- Кнопка выхода (внизу) -->
+                    <button class="ladder-exit-btn" onclick="switchSection('inventory')">← Выход</button>
+                    
+                    <div class="ladder-game-container">
+                        <!-- Игровое поле -->
+                        <div class="ladder-game-field" id="ladderGameField">
+                            <!-- Фон со звездами -->
+                            <div class="ladder-patterns" id="ladderPatterns">
+                                <!-- Звезды будут добавлены динамически -->
+                            </div>
+
+                            <!-- Ракета с Пепой -->
+                            <div class="ladder-rocket" id="ladderRocket" style="display: none;">
+                                <img src="images/rocket_pepe.png.webp" alt="">
+                            </div>
+                            
+                            <!-- Canvas для анимации птички -->
+                            <canvas id="birdAnimationCanvas" class="bird-animation-canvas"></canvas>
+                            
+                            <!-- Белая полоска (временно скрыта - ждем скриншот) -->
+                            <svg id="ladderLineSvg" class="ladder-line-svg" style="display: none;">
+                                <path id="ladderLinePath" stroke="white" stroke-width="4" fill="none" opacity="0.9"/>
+                            </svg>
+                            
+                            <!-- Большой множитель в центре -->
+                            <div class="ladder-multiplier-display" id="ladderMultiplierDisplay">
+                                <div class="multiplier-big" id="ladderMultiplier">x0.01</div>
+                            </div>
+                            
+                            
+                            <!-- Взрыв -->
+                            <div class="ladder-explosion" id="ladderExplosion" style="display: none;">
+                                <div class="explosion-text">💥 ВЗРЫВ!</div>
+                                <div class="explosion-multiplier" id="explosionMultiplier">x0.00</div>
+                            </div>
+                            
+                            <!-- Результат -->
+                            <div class="ladder-result" id="ladderResult" style="display: none;">
+                                <div class="result-title" id="ladderResultTitle">Игра окончена</div>
+                                <div class="result-multiplier">Множитель: <span id="ladderResultMultiplier">x0.00</span></div>
+                                <div class="result-win" id="ladderResultWin" style="display: none;">
+                                    Выигрыш: <span id="ladderResultAmount">0</span> ⭐
+                                </div>
+                            </div>
+                            
+                            <!-- Обратный отсчет -->
+                            <div class="ladder-countdown" id="ladderCountdown" style="display: none;">
+                                <div class="countdown-number" id="ladderCountdownNumber">3</div>
+                            </div>
+                        </div>
+                        
+                        <!-- История множителей за последние 7 раундов (выше блока ставки) -->
+                        <div class="ladder-multiplier-history" id="ladderMultiplierHistory">
+                            <h4 class="history-title">Последние 7 раундов:</h4>
+                            <div class="history-content" id="ladderHistoryContent">
+                                <div class="history-empty">История пуста</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Выбор ставки (снизу) -->
+                        <div class="ladder-bet-selection-bottom" id="ladderBetSelection">
+                            <h3 class="ladder-title">Введите ставку (от 25 ⭐):</h3>
+                            <div class="ladder-bet-input-container">
+                                <input type="number" class="ladder-bet-input" id="ladderBetInput" min="25" step="1" value="25" placeholder="25" onkeypress="if(event.key==='Enter') startLadderGameFromInput()">
+                                <span class="bet-input-icon">⭐</span>
+                                <button class="ladder-bet-submit-btn" onclick="startLadderGameFromInput()">Поставить</button>
+                            </div>
+                            
+                            <!-- Кнопка STOP (внизу, вне экрана) -->
+                            <button class="ladder-stop-btn" id="ladderStopBtn" onclick="stopLadderGame()" style="display: none;">
+                                <span class="stop-btn-text">STOP</span>
+                            </button>
+                            
+                            <!-- Список игроков -->
+                            <div class="ladder-players-list" id="ladderPlayersList">
+                                <h4 class="players-list-title">Игроки:</h4>
+                                <div class="players-list-content" id="ladderPlayersContent">
+                                    <!-- Игроки будут добавляться динамически -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Битвы -->
+            <div class="section" id="battlesSection">
+                <div class="section-content">
+                    <h2>⚔️ Битвы</h2>
+                    <p class="section-subtitle">Battles</p>
+
+                    <!-- Меню выбора режима битв -->
+                    <div class="battles-menu">
+                        <!-- Кубик -->
+                        <div class="battle-card battle-card-dice active" data-mode="dice" onclick="switchBattlesMode('dice')">
+                            <div class="battle-card-icon">🎲</div>
+                            <div class="battle-card-text">
+                                <div class="battle-card-title">Dice</div>
+                                <div class="battle-card-subtitle">Roll the dice & win</div>
+                            </div>
+                        </div>
+
+                        <!-- Арена -->
+                        <div class="battle-card battle-card-arena" data-mode="arena" onclick="switchBattlesMode('arena')">
+                            <div class="battle-card-icon">⚔️</div>
+                            <div class="battle-card-text">
+                                <div class="battle-card-title">Arena</div>
+                                <div class="battle-card-subtitle">Fight with other players</div>
+                            </div>
+                        </div>
+
+                        <!-- Колесо -->
+                        <div class="battle-card battle-card-wheel" data-mode="wheel" onclick="switchBattlesMode('wheel')">
+                            <div class="battle-card-icon">🎡</div>
+                            <div class="battle-card-text">
+                                <div class="battle-card-title">Wheel</div>
+                                <div class="battle-card-subtitle">Spin the wheel & win</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Battles: Dice game -->
+            <div class="section" id="battlesDiceSection">
+                <div class="section-content">
+                    <button class="back-btn" onclick="switchSection('battles')">← Back</button>
+                    <h2>🎲 Dice</h2>
+                    <p class="section-subtitle">Roll the dice</p>
+                    <div class="battles-game-container">
+                        <div class="battles-dice-main">
+                            <div class="dice-display">
+                                <div class="dice-cube">
+                                    <div class="dice-cube-inner" id="diceCurrentValue">6</div>
+                                </div>
+                            </div>
+                            <div class="dice-info" id="diceInfoText">Auto roll every 15s</div>
+                            <div class="dice-countdown" id="diceCountdown">15</div>
+
+                            <!-- Выбор числа -->
+                            <div class="dice-choose">
+                                <span class="dice-choose-label">Choose number:</span>
+                                <div class="dice-choose-buttons" id="diceChooseButtons">
+                                    <button type="button" data-value="1" class="dice-choose-btn active">1</button>
+                                    <button type="button" data-value="2" class="dice-choose-btn">2</button>
+                                    <button type="button" data-value="3" class="dice-choose-btn">3</button>
+                                    <button type="button" data-value="4" class="dice-choose-btn">4</button>
+                                    <button type="button" data-value="5" class="dice-choose-btn">5</button>
+                                    <button type="button" data-value="6" class="dice-choose-btn">6</button>
+                                </div>
+                            </div>
+
+                            <!-- Описание шансов -->
+                            <div class="dice-rules">
+                                <div>1 → x3 to your bet</div>
+                                <div>2–4 → x1.5 to your bet</div>
+                                <div>5–6 → x2 to your bet</div>
+                                <div class="dice-rules-note">If your number does not drop — you lose the bet.</div>
+                            </div>
+                        </div>
+
+                        <div class="battles-dice-bottom">
+                            <div class="dice-actions">
+                                <div class="dice-input-wrapper">
+                                    <span class="dice-input-icon">⭐</span>
+                                    <input type="number" id="diceBetInput" class="dice-bet-input" min="100" step="1" placeholder="100">
+                                </div>
+                                <button class="battles-action-btn dice-add-btn" onclick="diceAddStars()">
+                                    <span class="dice-btn-icon">⭐</span>
+                                    <span>Add stars</span>
+                                </button>
+                                <button class="battles-action-btn dice-add-btn" onclick="diceAddGift()">
+                                    <span class="dice-btn-icon">🎁</span>
+                                    <span>Add gift</span>
+                                </button>
+                            </div>
+                            <div class="dice-participants">
+                                <div class="dice-participants-title">Participants</div>
+                                <div class="dice-participants-list" id="diceParticipantsList">
+                                    <div class="dice-participants-empty">No bets yet</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Battles: Arena game -->
+            <div class="section" id="battlesArenaSection">
+                <div class="section-content">
+                    <button class="back-btn" onclick="switchSection('battles')">← Back</button>
+                    <h2>⚔️ Arena</h2>
+                    <p class="section-subtitle">Battle field</p>
+                    <div class="battles-game-container">
+                        <div class="arena-field">
+                            <div class="arena-line center-line"></div>
+                            <div class="arena-circle"></div>
+                        </div>
+                        <button class="battles-action-btn arena-add-btn">Add stars / gifts</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Battles: Wheel game -->
+            <div class="section" id="battlesWheelSection">
+                <div class="section-content">
+                    <button class="back-btn" onclick="switchSection('battles')">← Back</button>
+                    <h2>🎡 Wheel</h2>
+                    <p class="section-subtitle">Spin & win</p>
+                    <div class="battles-game-container">
+                        <!-- Статистика сверху -->
+                        <div class="battles-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">9 669.74</div>
+                                <span class="stat-badge best">ЛУЧШАЯ</span>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">13.18</div>
+                                <span class="stat-badge last">ПОСЛЕДНЯЯ</span>
+                            </div>
+                            <div class="stat-item gifts">
+                                <span class="gifts-text">5 GIFTS</span>
+                                <div class="stat-value-small">9.4</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Игровое поле с круговой диаграммой -->
+                        <div class="battles-game-field" id="battlesGameField">
+                            <!-- Фон -->
+                            <div class="battles-background" style="background-image: url(images/photo_5285461023492084486_y.jpg);"></div>
+                            
+                            <!-- Круговая диаграмма -->
+                            <div class="battles-wheel-container">
+                                <svg class="battles-wheel-svg" id="battlesWheelSvg" viewBox="0 0 400 400">
+                                    <!-- Сегменты будут добавлены динамически -->
+                                </svg>
+                                
+                                <!-- Внутренний круг с таймером -->
+                                <div class="battles-center-circle">
+                                    <div class="battles-start-text">Wheel</div>
+                                    <div class="battles-countdown" id="battlesCountdown">00:13</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Кнопки с эмодзи -->
+                        <div class="battles-emoji-buttons">
+                            <button class="emoji-btn" data-emoji="💰">💰</button>
+                            <button class="emoji-btn" data-emoji="😠">😠</button>
+                            <button class="emoji-btn" data-emoji="😂">😂</button>
+                            <button class="emoji-btn" data-emoji="🔥">🔥</button>
+                            <button class="emoji-btn" data-emoji="🎉">🎉</button>
+                        </div>
+                        
+                        <!-- Кнопки действий -->
+                        <div class="battles-action-buttons">
+                            <button class="battles-action-btn quick-buy">Быстрая покупка +</button>
+                            <button class="battles-action-btn add-gifts">Добавить подарки +</button>
+                        </div>
+                        
+                        <!-- Участники и информация об игре -->
+                        <div class="battles-info">
+                            <div class="battles-participants">
+                                <span class="participants-title">Участники (<span id="battlesParticipantsCount">4</span>)</span>
+                                <span class="game-number">Игра #<span id="battlesGameNumber">33535</span></span>
+                            </div>
+                            
+                            <!-- Список участников -->
+                            <div class="battles-participants-list" id="battlesParticipantsList">
+                                <!-- Участники будут добавляться динамически -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Птица -->
+            <div class="section" id="birdSection">
+                <div class="section-content">
+                    <h2>🦖 Динозаврик</h2>
+                    <p class="section-subtitle">Dino</p>
+                    
+                    <div class="bird-game-container">
+                        <div class="bird-game-header">
+                            <div class="bird-score">
+                                <span class="score-label">Счет:</span>
+                                <span class="score-value" id="birdScore">0</span>
+                            </div>
+                            <div class="bird-best">
+                                <span class="best-label">Рекорд:</span>
+                                <span class="best-value" id="birdBest">0</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Выбор сложности -->
+                        <div class="bird-difficulty" id="birdDifficulty">
+                            <h3 class="difficulty-title">Выберите сложность:</h3>
+                            <div class="difficulty-buttons">
+                                <button class="difficulty-btn" onclick="startBirdGameWithPrice(100)">
+                                    <span class="difficulty-price">100 ⭐</span>
+                                    <span class="difficulty-name">Легкая</span>
+                                </button>
+                                <button class="difficulty-btn" onclick="startBirdGameWithPrice(250)">
+                                    <span class="difficulty-price">250 ⭐</span>
+                                    <span class="difficulty-name">Средняя</span>
+                                </button>
+                                <button class="difficulty-btn" onclick="startBirdGameWithPrice(500)">
+                                    <span class="difficulty-price">500 ⭐</span>
+                                    <span class="difficulty-name">Сложная</span>
+                                </button>
+                                <button class="difficulty-btn" onclick="startBirdGameWithPrice(1000)">
+                                    <span class="difficulty-price">1000 ⭐</span>
+                                    <span class="difficulty-name">Экстремальная</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="bird-game-canvas" id="birdGameCanvas" style="display: none;">
+                            <div class="bird-countdown" id="birdCountdown" style="display: none;">
+                                <div class="countdown-number" id="countdownNumber">5</div>
+                            </div>
+                            
+                            <div class="bird-start-screen" id="birdStartScreen" style="display: none;">
+                                <div class="start-title">🦖 Динозаврик</div>
+                                <div class="start-instruction">Нажмите, чтобы начать</div>
+                                <div class="start-hint">Нажимайте для прыжка</div>
+                            </div>
+                            
+                            <div class="bird-game-over" id="birdGameOver" style="display: none;">
+                                <div class="game-over-title">Игра окончена!</div>
+                                <div class="game-over-score">Ваш счет: <span id="finalScore">0</span></div>
+                                <button class="restart-btn" onclick="restartBirdGame()">Играть снова</button>
+                            </div>
+                            
+                            <!-- Земля -->
+                            <div class="ground" id="ground"></div>
+                            
+                            <!-- Динозаврик -->
+                            <div class="dino" id="dino">🦖</div>
+                            
+                            <!-- Препятствия -->
+                            <div class="obstacles-container" id="obstaclesContainer"></div>
+                        </div>
+                        
+                        <div class="bird-controls" id="birdControls" style="display: none;">
+                            <button class="bird-jump-btn" id="birdJumpBtn">Прыгнуть</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Апгрейд -->
+            <div class="section" id="upgradeSection">
+                <div class="section-content">
+                    <h2>⚡ Апгрейд</h2>
+                    <p class="section-subtitle">Upgrade</p>
+                    
+                    <div class="upgrade-container">
+                        <div class="upgrade-slots">
+                            <h3 class="upgrade-title">Выберите подарки (до 3 шт):</h3>
+                            <div class="upgrade-slots-grid" id="upgradeSlots">
+                                <div class="upgrade-slot" onclick="selectUpgradeItem(0)">
+                                    <div class="slot-content" id="slot0">
+                                        <div class="slot-placeholder">+</div>
+                                    </div>
+                                </div>
+                                <div class="upgrade-slot" onclick="selectUpgradeItem(1)">
+                                    <div class="slot-content" id="slot1">
+                                        <div class="slot-placeholder">+</div>
+                                    </div>
+                                </div>
+                                <div class="upgrade-slot" onclick="selectUpgradeItem(2)">
+                                    <div class="slot-content" id="slot2">
+                                        <div class="slot-placeholder">+</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="upgrade-target">
+                            <h3 class="upgrade-title">Выберите желаемый подарок:</h3>
+                            <div class="upgrade-target-slot" onclick="selectTargetItem()">
+                                <div class="slot-content" id="targetSlot">
+                                    <div class="slot-placeholder">Выберите подарок</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="upgrade-wheel-container">
+                            <h3 class="upgrade-title">Шанс выигрыша:</h3>
+                            <div class="upgrade-wheel" id="upgradeWheel">
+                                <div class="wheel-content" id="wheelContent">
+                                    <!-- Колесо будет создано динамически -->
+                                </div>
+                                <div class="wheel-pointer">
+                                    <div class="pointer-circle"></div>
+                                </div>
+                            </div>
+                            <div class="wheel-chance" id="wheelChance">0%</div>
+                        </div>
+                        
+                        <button class="upgrade-spin-btn" id="upgradeSpinBtn" onclick="spinUpgrade()" disabled>
+                            <span class="spin-btn-text">Крутить</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Модальное окно пополнения -->
+        <div class="modal" id="walletModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Кошелек</h3>
+                    <button class="modal-close" onclick="closeWalletModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <!-- Статус подключения кошелька -->
+                    <div class="wallet-status" id="walletStatus">
+                        <div class="wallet-status-info" id="walletStatusInfo">
+                            <div class="wallet-status-icon" id="walletStatusIcon">🔌</div>
+                            <div class="wallet-status-text">
+                                <div class="wallet-status-title" id="walletStatusTitle">Кошелек не подключен</div>
+                                <div class="wallet-status-desc" id="walletStatusDesc">Подключите кошелек для работы с NFT</div>
+                            </div>
+                        </div>
+                        <button class="wallet-connect-btn" id="walletConnectBtn" onclick="showConnectWalletModal()">
+                            <span>Подключить кошелек</span>
+                        </button>
+                        <button class="wallet-disconnect-btn" id="walletDisconnectBtn" onclick="disconnectWallet()" style="display: none;">
+                            <span>Отключить</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Информация о подключенном кошельке -->
+                    <div class="wallet-info" id="walletInfo" style="display: none;">
+                        <div class="wallet-info-item">
+                            <span class="wallet-info-label">Адрес:</span>
+                            <span class="wallet-info-value" id="walletAddress">-</span>
+                        </div>
+                        <div class="wallet-info-item">
+                            <span class="wallet-info-label">Баланс TON:</span>
+                            <span class="wallet-info-value" id="walletBalance">-</span>
+                        </div>
+                        <div class="wallet-info-item">
+                            <span class="wallet-info-label">Сессия:</span>
+                            <span class="wallet-info-value" id="walletSession">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="top-up-buttons">
+                        <button class="top-up-btn" onclick="topUpBalance('stars')">
+                            <span class="top-up-icon">⭐</span>
+                            <div class="top-up-info">
+                                <span class="top-up-text">Звездами Telegram</span>
+                                <span class="top-up-desc">Пополнить через Telegram Stars</span>
+                            </div>
+                        </button>
+                        <button class="top-up-btn" onclick="topUpBalance('ton')">
+                            <span class="top-up-icon">💎</span>
+                            <div class="top-up-info">
+                                <span class="top-up-text">Криптовалюта ТОН</span>
+                                <span class="top-up-desc">Пополнить через TON кошелек</span>
+                            </div>
+                        </button>
+                        <button class="top-up-btn" onclick="topUpBalance('gifts')">
+                            <span class="top-up-icon">🎁</span>
+                            <div class="top-up-info">
+                                <span class="top-up-text">Подарками</span>
+                                <span class="top-up-desc">Обменять подарки на звезды</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Модальное окно подключения кошелька -->
+        <div class="modal" id="connectWalletModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Подключить кошелек</h3>
+                    <button class="modal-close" onclick="closeConnectWalletModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="wallet-options">
+                        <button class="wallet-option-btn" onclick="connectWallet('tonkeeper')">
+                            <div class="wallet-option-icon">💎</div>
+                            <div class="wallet-option-info">
+                                <div class="wallet-option-name">Tonkeeper</div>
+                                <div class="wallet-option-desc">Мобильный кошелек TON</div>
+                            </div>
+                            <div class="wallet-option-arrow">→</div>
+                        </button>
+                        <button class="wallet-option-btn" onclick="connectWallet('tonwallet')">
+                            <div class="wallet-option-icon">🔷</div>
+                            <div class="wallet-option-info">
+                                <div class="wallet-option-name">Ton Wallet</div>
+                                <div class="wallet-option-desc">Официальный кошелек TON</div>
+                            </div>
+                            <div class="wallet-option-arrow">→</div>
+                        </button>
+                        <button class="wallet-option-btn" onclick="connectWallet('telegram')">
+                            <div class="wallet-option-icon">📱</div>
+                            <div class="wallet-option-info">
+                                <div class="wallet-option-name">@wallet</div>
+                                <div class="wallet-option-desc">Через Telegram бота</div>
+                            </div>
+                            <div class="wallet-option-arrow">→</div>
+                        </button>
+                    </div>
+                    <div class="wallet-connect-note">
+                        <p>🔒 Безопасное подключение через TonConnect</p>
+                        <p>Ваши ключи остаются в кошельке</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Модальное окно открытия кейса -->
+        <div class="case-modal" id="caseModal">
+            <div class="case-modal-content">
+                <div class="case-spinner-container">
+                    <div class="spinner-center-line-vertical"></div>
+                    <div class="case-spinner" id="caseSpinner">
+                        <!-- Подарки будут добавлены динамически -->
+                    </div>
+                </div>
+                <div class="case-result" id="caseResult" style="display: none;">
+                    <div class="result-icon" id="resultIcon">🎁</div>
+                    <div class="result-name" id="resultName">Вы выиграли!</div>
+                    <button class="result-btn" onclick="closeCaseModal()">Забрать</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Модальное окно выбора предмета для апгрейда -->
+        <div class="modal" id="itemSelectModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Выберите предмет</h3>
+                    <button class="modal-close" onclick="closeItemSelectModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="item-select-list" id="itemSelectList">
+                        <!-- Предметы будут добавлены динамически -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Модальное окно результата апгрейда -->
+        <div class="modal" id="upgradeResultModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="upgradeResultTitle">Результат</h3>
+                    <button class="modal-close" onclick="closeUpgradeResultModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="upgrade-result-content" id="upgradeResultContent">
+                        <!-- Результат будет добавлен динамически -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Нижняя навигация -->
+        <div class="bottom-nav">
+            <button class="nav-item active" data-section="inventory" onclick="switchSection('inventory')">
+                <div class="nav-icon">📦</div>
+                <div class="nav-label">Инвентарь</div>
+                <div class="nav-label-en">Inventory</div>
+            </button>
+            <button class="nav-item" data-section="cases" onclick="switchSection('cases')">
+                <div class="nav-icon">🎁</div>
+                <div class="nav-label">Кейсы</div>
+                <div class="nav-label-en">Cases</div>
+            </button>
+            <button class="nav-item" data-section="ladder" onclick="switchSection('ladder')">
+                <div class="nav-icon">🪜</div>
+                <div class="nav-label">Лесенка</div>
+                <div class="nav-label-en">Ladder</div>
+            </button>
+            <button class="nav-item" data-section="battles" onclick="switchSection('battles')">
+                <div class="nav-icon">⚔️</div>
+                <div class="nav-label">Битвы</div>
+                <div class="nav-label-en">Battles</div>
+            </button>
+            <button class="nav-item" data-section="bird" onclick="switchSection('bird')">
+                <div class="nav-icon">🐦</div>
+                <div class="nav-label">Птица</div>
+                <div class="nav-label-en">Bird</div>
+            </button>
+            <button class="nav-item" data-section="upgrade" onclick="switchSection('upgrade')">
+                <div class="nav-icon">⚡</div>
+                <div class="nav-label">Апгрейд</div>
+                <div class="nav-label-en">Upgrade</div>
+            </button>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
